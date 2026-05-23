@@ -36,7 +36,6 @@
             margin-top: 10px;
         }
 
-        /* --- BOTÓN DE CONTROL DE ACCESO --- */
         .btn-acceso {
             background-color: #475569;
             color: white;
@@ -52,7 +51,6 @@
             background-color: #dc2626;
         }
 
-        /* --- PESTAÑAS --- */
         .contenedor-pestanas {
             display: flex;
             gap: 10px;
@@ -84,7 +82,6 @@
         .contenido-pestana { display: none; }
         .contenido-pestana.activa { display: block; }
 
-        /* --- FORMULARIOS --- */
         .formularios-gestion {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -100,10 +97,10 @@
             padding: 25px;
             border-radius: 8px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-            border-top: 5px solid #2b5c8f; /* Cobalto */
+            border-top: 5px solid #2b5c8f;
         }
 
-        .form-card.tecnicos { border-top-color: #009e73; } /* Verde Azulado */
+        .form-card.tecnicos { border-top-color: #009e73; }
         .form-group { margin-bottom: 18px; }
 
         label {
@@ -138,10 +135,9 @@
             cursor: pointer;
             color: white;
         }
-        .btn-primary { background-color: #009e73; } /* Calipso/Verde Seguro */
-        .btn-secondary { background-color: #2b5c8f; } /* Cobalto */
+        .btn-primary { background-color: #009e73; }
+        .btn-secondary { background-color: #2b5c8f; }
 
-        /* --- SECCIÓN SEMANA Y CRONOGRAMA --- */
         .agenda-semanal {
             background: white;
             padding: 20px;
@@ -189,9 +185,8 @@
             padding: 10px;
             border-radius: 6px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            border-left: 4px solid #009e73;
             border: 1px solid #cbd5e1;
-            border-left-width: 5px;
+            border-left: 5px solid #009e73;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -223,7 +218,6 @@
             font-size: 14px;
         }
 
-        /* --- TABLAS Y MONITOREO --- */
         .seccion-tabla {
             background: white;
             padding: 25px;
@@ -256,9 +250,9 @@
             text-transform: uppercase;
         }
 
-        .bg-detenido { background-color: #2b5c8f; }     /* Cobalto */
-        .bg-compleja { background-color: #e69f00; color: #000; } /* Amarillo Ocre */
-        .bg-programada { background-color: #009e73; }   /* Calipso */
+        .bg-detenido { background-color: #2b5c8f; }     
+        .bg-compleja { background-color: #e69f00; color: #000; } 
+        .bg-programada { background-color: #009e73; }   
 
         .btn-action {
             padding: 8px 14px;
@@ -271,7 +265,6 @@
             background-color: #1e293b;
         }
 
-        /* --- SECCIÓN GRÁFICOS --- */
         .panel-graficos {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -294,7 +287,6 @@
             width: 100%;
         }
 
-        /* --- MENSAJE DE BLOQUEO --- */
         .bloqueo-mensaje {
             text-align: center;
             padding: 40px;
@@ -464,7 +456,6 @@
 </div>
 
 <script>
-    // --- CONFIGURACIÓN DE SEGURIDAD ---
     const CLAVE_SUPERVISOR = "Motita1236"; 
     let esSupervisor = false;
 
@@ -474,6 +465,40 @@
 
     let chartTecnicos = null;
     let chartMes = null;
+
+    // FUNCIÓN DE FECHAS CORREGIDA PARA SERVIDORES WEB (SIN LOOPS INFINITOS)
+    function calcularFechasSemana() {
+        const ahora = new Date();
+        const diaSemanaActual = ahora.getDay(); 
+        
+        const diasAlLunes = diaSemanaActual === 0 ? 6 : diaSemanaActual - 1;
+        
+        const lunesInicial = new Date(ahora);
+        lunesInicial.setDate(ahora.getDate() - diasAlLunes);
+
+        const diasNombre = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+        const mesesNombre = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+        diasNombre.forEach((dia, index) => {
+            const fechaDia = new Date(lunesInicial);
+            fechaDia.setDate(lunesInicial.getDate() + index);
+            
+            const numeroDia = fechaDia.getDate();
+            const nombreMes = mesesNombre[fechaDia.getMonth()];
+
+            const tituloContenedor = document.getElementById('tit-' + dia);
+            if (tituloContenedor) {
+                tituloContenedor.innerHTML = `${dia}<br><small style="font-weight:700; color:#475569;">${numeroDia} de ${nombreMes}</small>`;
+            }
+        });
+    }
+
+    window.onload = function() {
+        calcularFechasSemana();
+        actualizarInterfazSeguridad(); 
+        renderizarEquipos();
+        renderizarAsignacionesSemana();
+    };
 
     function toggleAcceso() {
         if (!esSupervisor) {
@@ -510,7 +535,6 @@
             bloqIngreso.style.display = "block";
         }
         
-        // Al cambiar de estado, se redibujan las tablas y agendas para ocultar/mostrar botones
         renderizarEquipos();
         renderizarAsignacionesSemana();
     }
@@ -529,36 +553,6 @@
             renderizarGraficos();
         }
     }
-
-    function calcularFechasSemana() {
-        const ahora = new Date();
-        const diaActual = ahora.getDay();
-        const distanciaAlLunes = diaActual === 0 ? -6 : 1 - diaActual;
-        
-        const lunesInical = new Date(ahora);
-        lunesInical.setDate(ahora.getDate() + distanciaAlLunes);
-
-        const diasNombre = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
-        const mesesNombre = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-
-        diasNombre.forEach((dia, index) => {
-            const fechaDia = new Date(lunesInical);
-            fechaDia.setDate(lunesInical.getDate() + index);
-            
-            const numeroDia = fechaDia.getDate();
-            const nombreMes = mesesNombre[fechaDia.getMonth()];
-
-            const tituloContenedor = document.getElementById('tit-' + dia);
-            if (tituloContenedor) {
-                tituloContenedor.innerHTML = `${dia}<br><small style="font-weight:700; color:#475569;">${numeroDia} de ${nombreMes}</small>`;
-            }
-        });
-    }
-
-    window.onload = function() {
-        calcularFechasSemana();
-        actualizarInterfazSeguridad(); 
-    };
 
     function registrarCaso() {
         if (!esSupervisor) return;
@@ -611,7 +605,6 @@
             const claseColor = obtenerClaseBadge(eq.tipo);
             const tr = document.createElement('tr');
             
-            // Si es supervisor, muestra el botón 'Terminado', si no, queda oculto o vacío
             const celdaAccion = esSupervisor 
                 ? `<td><button class="btn-action" onclick="cerrarCaso(${eq.id})">✔ Terminado</button></td>`
                 : `<td><span style="color:#64748b; font-size:12px;">🔒 Solo Lectura</span></td>`;
@@ -705,7 +698,7 @@
                 
                 const botonBorrar = esSupervisor 
                     ? `<button class="btn-borrar-mini" onclick="borrarAsignacion(${asig.id})">✕</button>`
-                    : ``; // Si no es supervisor, no existe el botón X en el código HTML
+                    : ``;
 
                 div.innerHTML = `
                     <div><span class="badge-iniciales ${asig.tecnico==='APOYO'?'apoyo':''}">${asig.tecnico}</span> → <strong>${asig.codigo}</strong></div>
